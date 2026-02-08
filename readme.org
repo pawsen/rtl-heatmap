@@ -1,0 +1,46 @@
+Python script to make a heatmap from [[https://web.archive.org/web/20240212211722/http://kmkeen.com/rtl-power/][rtl_power]].
+
+This is matplotlib version of [[https://github.com/keenerd/rtl-sdr-misc/blob/master/heatmap/heatmap.py][heatmap.py]](which uses PIL and not updated for python3).
+
+One feature of this script is the interactive plot(=--show=), where you can get time and frequency from the cursor position.
+
+Other similar tools are
+- [[https://github.com/dhogborg/rtl-gopow][rtl-gopow]] (produces a different (IMO inferior) image than heatmap.py).
+- [[https://github.com/j2ghz/sdr-heatmap/][sdr-heatmap]] (rust, couldn't compile on NixOS)
+- [[https://github.com/solsticedhiver/rtl_heatmap/][rtl-heatmap]] (yet another python script. No interactive plot)
+
+* Normalization
+If you expect the same color scale for different data set, you need to specify a normalization range by using =--db MIN MAX=
+
+- With no normalization, the colormap auto-adjust to the data set range.
+- With normalization, you specify the full range that the colormap should span, even the value not present in the data set.
+
+* Truncation
+You can "truncate" data set by using =--begin= / =--end= to specify the start and/or the end time to be used.
+
+You can also use =--db= switc to "truncate" the data set for values outside a given range. For example, if the values span -27.81dB to -3.23dB and you specify =--db -20 -3= then values lesser than -20 will be plotted as the min value i.e. -20 and values greater than -3 will be plotted as the max value i.e -3.
+
+* Colormaps
+You can use all colormaps supported by [[https://matplotlib.org/stable/users/explain/colors/colormaps.html][matplotlib/colormaps]]
+
+Here are some to try
+- default is =viridis=
+- =cividis=
+- =gray=
+- =plasma=
+
+* Nix
+If you are using nix
+
+#+begin_src sh
+nix run github:pawsen/rtl-heatmap INPUT -- --args
+#+end_src
+
+* Example
+#+begin_src sh
+rtl_power -f 433.05M:434.79M:2k -i 1 -g 30 -e 1h | gzip >433_scan.csv.gz
+python rtl-heatmap.py 433_scan.csv.gz 433-scan-1h.png --show
+#+end_src
+
+#+CAPTION: Scan around 433MHz, run for one hour
+[[file:433-scan-1h.png]]
